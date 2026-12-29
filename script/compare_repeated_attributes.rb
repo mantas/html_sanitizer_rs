@@ -2,7 +2,8 @@
 
 # Compares the parse and serialize roundtrip of Nokogiri and the extension for start
 # tags with many attributes, some of them repeated. Nokogiri keeps a part of the
-# repeated ones from 16 attributes on, which the extension has to tell in advance.
+# repeated ones from 16 attributes on. The extension keeps the first only, as the
+# HTML standard has it, so the others are taken out of what Nokogiri parsed.
 #
 #   bundle exec ruby -Ilib script/compare_repeated_attributes.rb [COUNT] [SEED]
 #
@@ -71,6 +72,17 @@ tag = lambda do
   element == 'td' ? "<table><tr>#{source}x</table>" : "#{source}x"
 end
 
+def without_repeated_attributes(fragment)
+  fragment.traverse do |node|
+    next if !node.element?
+
+    names = []
+    node.attribute_nodes.each { |attribute| names.include?(attribute.name) ? attribute.unlink : names << attribute.name }
+  end
+
+  fragment
+end
+
 sanitizer = HtmlSanitizerRs::Sanitizer.new(POLICY)
 
 same      = 0
@@ -90,7 +102,7 @@ COUNT.times do |index|
     next
   end
 
-  expected = Loofah.html5_fragment(html).to_html
+  expected = without_repeated_attributes(Loofah.html5_fragment(html)).to_html
   next same += 1 if actual == expected
 
   different << [html, expected, actual]

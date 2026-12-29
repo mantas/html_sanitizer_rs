@@ -18,7 +18,6 @@ use html5ever::{Attribute, LocalName, Namespace, QualName, TokenizerResult, ns};
 
 use crate::Fallback;
 use crate::dom::{Attr, Dom, Kind, NodeId};
-use crate::start_tags::{Outcome, StartTags};
 
 /// The limits of Nokogiri's HTML5 parser, which raises beyond them. The Ruby
 /// implementation deals with that on its own, so anything near them is declined.
@@ -322,24 +321,6 @@ pub fn parse_fragment(
     // Nokogiri drops a leading byte order mark before parsing.
     let html = html.strip_prefix('\u{FEFF}').unwrap_or(html);
 
-    let nodes = dom.nodes.len();
-    match parse(dom, html, context, limits, false)? {
-        Some(root) => Ok(root),
-        None => {
-            dom.nodes.truncate(nodes);
-            parse(dom, html, context, limits, true)?.ok_or(Fallback::ParserState)
-        }
-    }
-}
-
-/// `None` if a start tag has to be read from the input, which takes `by_character`.
-fn parse(
-    dom: &mut Dom,
-    html: &str,
-    context: &Context<'_>,
-    limits: &Limits,
-    by_character: bool,
-) -> Result<Option<NodeId>, Fallback> {
     let mut owned = std::mem::take(dom);
     let document = owned.new_fragment();
     let context_element = owned.new_element(LocalName::from(context.name), Vec::new());
@@ -378,10 +359,7 @@ fn parse(
         initial_state: Some(tree_builder.tokenizer_state_for_context_elem(false)),
         ..TokenizerOpts::default()
     };
-    let tokenizer = Tokenizer::new(
-        StartTags::new(tree_builder, by_character.then_some(html)),
-        options,
-    );
+    let tokenizer = Tokenizer::new(tree_builder, options);
 
     let queue = BufferQueue::default();
     let feed = |piece: &str| {
@@ -389,43 +367,26 @@ fn parse(
         // It returns early at the end of a script and at an encoding declaration.
         while !matches!(tokenizer.feed(&queue), TokenizerResult::Done) {}
     };
-    let stopped = || declined.get() || tokenizer.sink.outcome.get().is_some();
 
-    if by_character {
-        for (position, character) in html.char_indices() {
-            if stopped() {
-                break;
-            }
-            tokenizer.sink.position.set(position);
-            feed(&html[position..position + character.len_utf8()]);
+    // Fed in pieces, so that parsing ends soon after the sink declined the input:
+    // deeply nested markup is slow to parse, and declined all the same.
+    let mut rest = html;
+    while !rest.is_empty() && !declined.get() {
+        let mut end = rest.len().min(CHUNK_SIZE);
+        while !rest.is_char_boundary(end) {
+            end += 1;
         }
-    } else {
-        // Fed in pieces, so that parsing ends soon after the sink declined the input:
-        // deeply nested markup is slow to parse, and declined all the same.
-        let mut rest = html;
-        while !rest.is_empty() && !stopped() {
-            let mut end = rest.len().min(CHUNK_SIZE);
-            while !rest.is_char_boundary(end) {
-                end += 1;
-            }
-            let (chunk, tail) = rest.split_at(end);
-            feed(chunk);
-            rest = tail;
-        }
+        let (chunk, tail) = rest.split_at(end);
+        feed(chunk);
+        rest = tail;
     }
     tokenizer.end();
 
-    let outcome = tokenizer.sink.outcome.get();
-    let (parsed, fallback, irregular) = tokenizer.sink.tree_builder.sink.finish();
+    let (parsed, fallback, irregular) = tokenizer.sink.sink.finish();
     *dom = parsed;
 
     if let Some(reason) = fallback {
         return Err(reason);
-    }
-    match outcome {
-        Some(Outcome::NeedsSource) => return Ok(None),
-        Some(Outcome::Unknown) => return Err(Fallback::TooManyAttributes),
-        None => {}
     }
 
     // The parser hangs everything below a synthetic `html` element; it becomes the fragment.
@@ -440,7 +401,7 @@ fn parse(
         return Err(Fallback::TooDeep);
     }
 
-    Ok(Some(root))
+    Ok(root)
 }
 
 /// Whether any element sits deeper than `limit` levels below `root`.

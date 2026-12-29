@@ -5,6 +5,10 @@
 #
 #   bundle exec rails runner script/differential.rb CORPUS_DIR [CORPUS_DIR...]
 #
+# Nokogiri keeps a part of the repeated attributes of an element with 16 and more,
+# the extension the first only. A check is left out if the Ruby side parsed such an
+# element on its way.
+#
 # Environment:
 #   STAGES=1    also compare the single steps (helps to locate a difference)
 #   VERBOSE=1   print every difference in full
@@ -88,6 +92,22 @@ if ENV['STAGES']
   }.merge(checks)
 end
 
+module RepeatedAttributes
+  class << self
+    attr_accessor :kept
+  end
+
+  def html5_fragment(...)
+    super.tap do |fragment|
+      RepeatedAttributes.kept ||= fragment.xpath('.//*').any? do |node|
+        names = node.attribute_nodes.map(&:name)
+        names.uniq.size != names.size
+      end
+    end
+  end
+end
+Loofah.singleton_class.prepend(RepeatedAttributes)
+
 def first_difference(expected, actual)
   expected = expected.inspect if !expected.is_a?(String)
   actual   = actual.inspect if !actual.is_a?(String)
@@ -100,6 +120,7 @@ end
 counts    = Hash.new(0)
 fallbacks = Hash.new(0)
 differing = 0
+left_out  = Hash.new(0)
 limit     = ENV['LIMIT']&.to_i
 
 inputs.each do |file, html|
@@ -108,7 +129,9 @@ inputs.each do |file, html|
 
   checks.each do |name, check|
     warn "  #{name}" if ENV['TRACE']
+    RepeatedAttributes.kept = false
     expected, actual = check.call(html)
+    next left_out[name] += 1 if RepeatedAttributes.kept
 
     if actual.is_a?(Symbol)
       fallbacks[[name, actual]] += 1
@@ -131,7 +154,7 @@ end
 puts
 checks.each_key do |name|
   declined = fallbacks.select { |(check, _), _| check == name }.map { |(_, reason), count| "#{reason} #{count}" }.join(', ')
-  puts format('%-24s same %5d  different %5d  declined: %s', name, counts[[name, true]], counts[[name, false]], declined.presence || '-')
+  puts format('%-24s same %5d  different %5d  left out %5d  declined: %s', name, counts[[name, true]], counts[[name, false]], left_out[name], declined.presence || '-')
 end
 puts "#{inputs.size} inputs, #{differing} with differences"
 exit(differing.zero? ? 0 : 1)

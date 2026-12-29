@@ -8,10 +8,8 @@ pub mod config;
 pub mod dom;
 pub mod parse;
 pub mod pipeline;
-mod repeated;
 pub mod scrub;
 pub mod serialize;
-mod start_tags;
 pub mod text;
 
 pub use config::Config;

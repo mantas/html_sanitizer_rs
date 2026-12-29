@@ -81,11 +81,11 @@ RSpec.describe HtmlSanitizerRs::Sanitizer do
   end
 
   describe '#stage' do
-    it 'keeps the repeated attributes Nokogiri keeps on an element with many' do
+    it 'keeps the first of repeated attributes on an element with many' do
       many = (1..16).map { |i| "a#{i}" }
 
       expect(sanitizer.stage('roundtrip', "<p #{many.join(' ')} href=1 href=2 a-long-name=1 a-long-name=2>", hooks, false, false, ''))
-        .to eq(%(<p #{many.map { |name| %(#{name}="") }.join(' ')} href="1" a-long-name="1" a-long-name="2"></p>))
+        .to eq(%(<p #{many.map { |name| %(#{name}="") }.join(' ')} href="1" a-long-name="1"></p>))
     end
   end
 

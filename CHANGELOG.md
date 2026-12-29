@@ -10,8 +10,9 @@ at `004720d8d3`, Nokogiri 1.19.8 and Loofah 2.25.3.
   `#strict` and `#cleanup`, and `#stage` for a single step.
 - Input the extension cannot process with the same result as the Ruby code
   is declined with a Symbol naming the reason.
-- Repeated attributes on an element with more than 16 are kept where
-  Nokogiri keeps them.
+- Of repeated attributes the first is kept, as the HTML standard has it.
+  Nokogiri up to 1.20.0 keeps more of them on an element with 16 attributes
+  and more, so the output differs from the Ruby code's there.
 - A timeout checked inside the extension, raising `Timeout::Error`.
 - Precompiled gems for Linux (x86_64 and aarch64, glibc and musl) and macOS
   (x86_64 and arm64), for Ruby 3.4 and 4.0.

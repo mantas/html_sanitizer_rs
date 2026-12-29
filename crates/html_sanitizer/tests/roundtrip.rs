@@ -61,7 +61,7 @@ fn declines_what_nokogiri_parses_differently() {
 }
 
 #[test]
-fn keeps_the_repeated_attributes_nokogiri_keeps() {
+fn keeps_the_first_of_repeated_attributes() {
     let names: Vec<String> = (0..16).map(|i| format!("a{i}")).collect();
     let many = names.join(" ");
     let parsed = names
@@ -71,68 +71,18 @@ fn keeps_the_repeated_attributes_nokogiri_keeps() {
         .join(" ");
 
     assert_eq!(roundtrip("<p a=1 b a=2>"), "<p a=\"1\" b=\"\"></p>");
-    assert_eq!(
-        roundtrip("<p a-long-name=1 a-long-name=2>"),
-        "<p a-long-name=\"1\"></p>"
-    );
 
-    // From 16 attributes on, Nokogiri keeps some of the repeated ones.
-    assert_eq!(
-        roundtrip(&format!("<p {many} href=1 href=2>")),
-        format!("<p {parsed} href=\"1\"></p>")
-    );
-    assert_eq!(
-        roundtrip(&format!("<p {many} a-long-name=1 a-long-name=2>")),
-        format!("<p {parsed} a-long-name=\"1\" a-long-name=\"2\"></p>")
-    );
-
-    assert_eq!(
-        roundtrip(&format!("<p {many} datetime=1 datetime=2>")),
-        format!("<p {parsed} datetime=\"1\" datetime=\"2\"></p>")
-    );
-    assert_eq!(
-        roundtrip(&format!("<p {many} sortable=1 sortable=2>")),
-        format!("<p {parsed} sortable=\"1\"></p>")
-    );
-}
-
-#[test]
-fn reads_a_tag_with_repeated_attributes_from_its_source() {
-    let names: Vec<String> = (0..16).map(|i| format!("a{i}")).collect();
-    let many = names.join(" ");
-    let parsed = names
-        .iter()
-        .map(|name| format!("{name}=\"\""))
-        .collect::<Vec<_>>()
-        .join(" ");
-
+    // Nokogiri keeps both from 16 attributes on, if the name has eight bytes and more.
     assert_eq!(
         roundtrip(&format!(
-            "é</><p {many} a-long-name=1 A-LONG-NAME = \"2 >&amp;\"/>y<br>"
+            "<p {many} href=1 href=2 a-long-name=1 A-LONG-NAME=2>"
         )),
-        format!("é<p {parsed} a-long-name=\"1\" a-long-name=\"2 &gt;&amp;\">y<br></p>")
-    );
-}
-
-#[test]
-fn declines_repeated_attributes_it_cannot_tell() {
-    let many = (0..16)
-        .map(|i| format!("a{i}"))
-        .collect::<Vec<_>>()
-        .join(" ");
-
-    // The tree builder and Nokogiri compare the attributes of formatting elements differently.
-    assert_eq!(
-        fallback(&format!("<b {many} a-long-name=1 a-long-name=2>")),
-        Some(Fallback::TooManyAttributes)
+        format!("<p {parsed} href=\"1\" a-long-name=\"1\"></p>")
     );
     assert_eq!(
-        fallback(&format!(
-            "<p {many} a-long-name=1 a-long-name=2 a-long-name=3 datetime=4 datetime=5>"
-        )),
-        Some(Fallback::TooManyAttributes)
+        roundtrip(&format!("<b {many} datetime=1 datetime=2 datetime=3>")),
+        format!("<b {parsed} datetime=\"1\"></b>")
     );
-    assert_eq!(fallback(&format!("<p {many} a-long-name>")), None);
 }
 
 #[test]
