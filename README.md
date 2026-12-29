@@ -5,7 +5,8 @@ HTML sanitizer, for Ruby, with the work in Rust.
 
 html_sanitizer_rs is a companion to Zammad's `HtmlSanitizer::Strict` and
 `HtmlSanitizer::Cleanup`, not a sanitizer of its own design. It gives the
-same output as the Ruby code, byte for byte, and it declines the input for
+same output as the Ruby code, byte for byte, with one exception for
+[repeated attributes](#repeated-attributes), and it declines the input for
 which it cannot promise that, so that the application runs its Ruby
 implementation for it. The allowlists stay with the application, which
 hands them over as data.
@@ -146,10 +147,29 @@ result = ruby_implementation(html) if result.is_a?(Symbol)
 | `:template`            | `template` elements                                                      |
 | `:unsupported_element` | `select`, `main`, `isindex`: the two parsers build different trees       |
 | `:too_deep`            | close to Nokogiri's tree depth limit, which the Ruby code handles itself |
-| `:too_many_attributes` | close to Nokogiri's attribute limit, or repeated attributes on an element with more than 16, where it cannot be told which of them Nokogiri keeps |
+| `:too_many_attributes` | close to Nokogiri's attribute limit                                        |
 | `:parser_state`        | a tree the port does not expect                                          |
 
 Declining costs one parse of the input, about 2 ms for a mail of 24 kB.
+
+### Repeated attributes
+
+Of several attributes with the same name the HTML standard keeps the first
+and drops the others, and so does the extension. Nokogiri up to 1.20.0 keeps
+a part of them on an element with 16 attributes and more, which is
+[fixed](https://github.com/sparklemotion/nokogiri/pull/3524) but not
+released yet. For such an element the output differs from the Ruby code's:
+
+```ruby
+many = (1..16).map { |i| "a#{i}" }.join(' ')
+html = "<p #{many} a-long-name=1 a-long-name=2>"
+
+Loofah.html5_fragment(html).to_html
+# => <p a1="" … a16="" a-long-name="1" a-long-name="2"></p>
+
+sanitizer.stage('roundtrip', html, hooks, false, false, '')
+# => <p a1="" … a16="" a-long-name="1"></p>
+```
 
 ### The URL pattern
 

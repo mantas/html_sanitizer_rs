@@ -48,11 +48,14 @@ docs/                   this file
 - **Decline instead of guess.** Where `html5ever` builds another tree than
   Gumbo, or where Nokogiri raises and the Ruby code rescues, the crate
   returns a `Fallback` and does nothing. The README lists the reasons.
-- **Repeated attributes are kept where Nokogiri keeps them.** On a tag with 16
-  attributes and more its parser keeps some of the repeated ones, while
-  `html5ever` drops them all. `start_tags.rs` reads such a tag from the input
-  once more, and `repeated.rs` tells which attributes Nokogiri keeps. Where it
-  cannot, or the element is a formatting element, the crate declines.
+- **Repeated attributes follow the standard.** The first of several
+  attributes with the same name is kept, as `html5ever` does it. Nokogiri up
+  to 1.20.0 keeps a part of the others on an element with 16 attributes and
+  more, which its development branch has fixed. This is the one place where
+  the output differs from the Ruby code's on purpose: `differential.rb`
+  leaves a check out if the Ruby side parsed such an element, and
+  `compare_repeated_attributes.rb` takes the repeated attributes out of what
+  Nokogiri parsed. Both can go once the fix is released.
 - **The policy is data.** Allowlists, CSS rules, URL schemes and API paths
   come from the application when a `Sanitizer` is created.
 - **Ruby-only behaviour stays in Ruby.** Two hooks are called back and
@@ -123,9 +126,10 @@ Loofah 2.25.3 and Zammad's `develop` branch at `004720d8d3`:
 - 294 270 combinations of element pairs: no difference in parsing and
   serializing.
 - 150 000 start tags with 10 to 60 attributes, repeated ones among them: no
-  difference in parsing and serializing, on macOS and, with the precompiled
-  gems, on Linux with glibc and with musl. The extension declined a fifth of
-  them. 7 000 more went through `strict` and `cleanup` without a difference.
+  difference in parsing and serializing, once the repeated attributes that
+  Nokogiri keeps are taken out. Of 7 000 more, about half went through
+  `strict` and `cleanup` without a difference, and the other half was left
+  out for such attributes.
 - Zammad's sanitizer specs pass with the extension in use.
 
 ## Releasing
