@@ -1,0 +1,104 @@
+name: Release
+
+# Builds the source gem and one precompiled gem per platform. A run started
+# by hand stops there and leaves the gems as artifacts; a pushed tag `vX.Y.Z`
+# also publishes them to RubyGems.org through trusted publishing. See
+# docs/development.md for the one-time setup.
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  # The Ruby versions each precompiled gem carries a build for.
+  RUBY_VERSIONS: '3.4,4.0'
+
+jobs:
+  source-gem:
+    name: Source gem
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: '3.4'
+      - name: Check that the tag matches the gem version
+        if: startsWith(github.ref, 'refs/tags/v')
+        run: |
+          version="$(ruby -r ./lib/html_sanitizer_rs/version -e 'print HtmlSanitizerRs::VERSION')"
+          test "v$version" = "$GITHUB_REF_NAME" || {
+            echo "::error::tag $GITHUB_REF_NAME does not match version $version"
+            exit 1
+          }
+      - run: gem build html_sanitizer_rs.gemspec && mkdir -p pkg && mv html_sanitizer_rs-*.gem pkg/
+      - uses: actions/upload-artifact@v7
+        with:
+          name: gem-source
+          path: pkg/*.gem
+          if-no-files-found: error
+
+  native-gem:
+    name: Precompiled gem (${{ matrix.platform }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        platform:
+          - x86_64-linux
+          - x86_64-linux-musl
+          - aarch64-linux
+          - aarch64-linux-musl
+          - x86_64-darwin
+          - arm64-darwin
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: '3.4'
+      - uses: oxidize-rb/actions/cross-gem@v1
+        id: cross-gem
+        with:
+          platform: ${{ matrix.platform }}
+          ruby-versions: ${{ env.RUBY_VERSIONS }}
+      - uses: actions/upload-artifact@v7
+        with:
+          name: gem-${{ matrix.platform }}
+          path: ${{ steps.cross-gem.outputs.gem-path }}
+          if-no-files-found: error
+
+  publish:
+    name: Publish to RubyGems.org
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [source-gem, native-gem]
+    runs-on: ubuntu-latest
+    environment: rubygems
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: gem-source
+          path: pkg/source
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: gem-*-*
+          path: pkg/native
+          merge-multiple: true
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: '3.4'
+      - uses: rubygems/configure-rubygems-credentials@v2.2.0
+        with:
+          # Only needed for the first release, which goes through a pending
+          # trusted publisher: the ID of the RubyGems.org account that will
+          # own the gem.
+          owner: ${{ vars.RUBYGEMS_OWNER_ID }}
+      - name: Push the precompiled gems, then the source gem
+        run: |
+          ls -l pkg/native pkg/source
+          for gem in pkg/native/*.gem pkg/source/*.gem; do gem push "$gem"; done

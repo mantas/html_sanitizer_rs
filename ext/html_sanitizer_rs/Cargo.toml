@@ -1,0 +1,17 @@
+[package]
+name = "html_sanitizer_rs"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.85"
+publish = false
+description = "Ruby bindings for the html_sanitizer crate."
+license = "AGPL-3.0-only"
+repository = "https://github.com/mantas/html_sanitizer_rs"
+
+[lib]
+crate-type = ["cdylib"]
+path = "src/lib.rs"
+
+[dependencies]
+html_sanitizer = { path = "../../crates/html_sanitizer" }
+magnus = "0.9"

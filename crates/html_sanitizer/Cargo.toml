@@ -1,0 +1,13 @@
+[package]
+name = "html_sanitizer"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.85"
+publish = false
+description = "Port of Zammad's HTML sanitizer (strict and cleanup passes)."
+license = "AGPL-3.0-only"
+repository = "https://github.com/mantas/html_sanitizer_rs"
+
+[dependencies]
+html5ever = "0.40"
+regex = "1"
