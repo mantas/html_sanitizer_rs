@@ -92,7 +92,7 @@ dependencies = [
 
 [[package]]
 name = "html_sanitizer"
-version = "0.1.0"
+version = "1.0.0-alpha"
 dependencies = [
  "html5ever",
  "regex",
@@ -100,7 +100,7 @@ dependencies = [
 
 [[package]]
 name = "html_sanitizer_rs"
-version = "0.1.0"
+version = "1.0.0-alpha"
 dependencies = [
  "html_sanitizer",
  "magnus",
