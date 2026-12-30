@@ -13,8 +13,7 @@ hands them over as data.
 
 ## Status
 
-Experimental: html_sanitizer_rs is at 1.0.0.alpha, a pre-release, and is not
-released on RubyGems.org yet.
+Experimental: html_sanitizer_rs is at 1.0.0.alpha, a pre-release.
 
 A version of this gem matches one state of Zammad's sanitizer. It was
 compared with Zammad's `develop` branch at `004720d8d3` (2026-12-29),
