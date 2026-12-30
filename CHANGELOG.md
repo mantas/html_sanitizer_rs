@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.0.0.alpha (unreleased)
+## 1.0.0.alpha (2026-12-30)
 
 The first version, a pre-release: the strict and cleanup passes of Zammad's
 HTML sanitizer in a Rust extension, compared with Zammad's `develop` branch
