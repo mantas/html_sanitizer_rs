@@ -33,7 +33,7 @@ The two passes are 13 and 18 times faster than the Ruby code:
 | `HtmlSanitizer::Cleanup`  |  626 ms |                    34 ms |  18.4x |
 | `String#html2html_strict` | 1702 ms |                   213 ms |   8.0x |
 
-Measured with [`script/benchmark.rb`](https://github.com/mantas/zammad_html_sanitizer_rs/blob/HEAD/script/benchmark.rb)
+Measured with [`script/benchmark.rb`](https://github.com/mantas/html_sanitizer_rs/blob/HEAD/script/benchmark.rb)
 on 48 HTML mails of Zammad's test fixtures (530 kB) with Ruby 4.0.10 on
 macOS x86_64. `html2html_strict` runs both passes and then regular
 expressions in Ruby, which now make up most of its time.

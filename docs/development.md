@@ -155,7 +155,7 @@ One-time setup, since publishing uses
 no stored API key:
 
 - On RubyGems.org, add a trusted publisher for the repository
-  `mantas/zammad_html_sanitizer_rs`, the workflow `release.yml` and the
+  `mantas/html_sanitizer_rs`, the workflow `release.yml` and the
   environment `rubygems`. Before the first release the gem does not exist
   yet, so it is a pending trusted publisher on the account's page.
 - In the repository settings, create the environment `rubygems`.

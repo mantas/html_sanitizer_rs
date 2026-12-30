@@ -13,7 +13,7 @@ Gem::Specification.new do |spec|
     The policy stays with the application, which hands it over as data, and
     keeps its Ruby implementation for the input this gem declines.
   DESCRIPTION
-  spec.homepage = 'https://github.com/mantas/zammad_html_sanitizer_rs'
+  spec.homepage = 'https://github.com/mantas/html_sanitizer_rs'
   spec.license  = 'AGPL-3.0-only'
 
   spec.required_ruby_version = '>= 3.4'
