@@ -5,7 +5,7 @@
 #
 #   bundle exec rails runner script/benchmark.rb CORPUS_DIR
 
-abort 'html_sanitizer_rs is not available in this checkout' if !HtmlSanitizer::Native::AVAILABLE
+abort 'zammad_html_sanitizer_rs is not available in this checkout' if !HtmlSanitizer::Native::AVAILABLE
 
 corpus = Dir[File.join(ARGV.fetch(0), '*.html')].map { |file| [File.basename(file), File.read(file)] }
 

@@ -36,5 +36,5 @@ jobs:
           ruby-version: ${{ matrix.ruby }}
           bundler-cache: true
           cargo-cache: true
-      - run: cargo clippy -p html_sanitizer_rs -- -D warnings
+      - run: cargo clippy -p zammad_html_sanitizer_rs -- -D warnings
       - run: bundle exec rake

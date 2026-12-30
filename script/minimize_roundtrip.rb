@@ -6,7 +6,7 @@
 #   bundle exec ruby -Ilib script/minimize_roundtrip.rb FILE...
 
 require 'loofah'
-require 'html_sanitizer_rs'
+require 'zammad_html_sanitizer_rs'
 
 POLICY = %i[
   tags_remove_content tags_quote_content tags_allowlist attributes_allowlist_all css_background_functions
@@ -15,7 +15,7 @@ POLICY = %i[
   attributes_allowlist: {}, css_properties_allowlist: {}, css_values_blocklist: {}, linkable_url_schemes: %w[http]
 ).freeze
 
-SANITIZER = HtmlSanitizerRs::Sanitizer.new(POLICY)
+SANITIZER = ZammadHtmlSanitizerRs::Sanitizer.new(POLICY)
 
 def differs?(html)
   expected = begin

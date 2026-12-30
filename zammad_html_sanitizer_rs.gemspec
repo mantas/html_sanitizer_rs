@@ -1,10 +1,10 @@
 # frozen_string_literal: true
 
-require_relative 'lib/html_sanitizer_rs/version'
+require_relative 'lib/zammad_html_sanitizer_rs/version'
 
 Gem::Specification.new do |spec|
-  spec.name    = 'html_sanitizer_rs'
-  spec.version = HtmlSanitizerRs::VERSION
+  spec.name    = 'zammad_html_sanitizer_rs'
+  spec.version = ZammadHtmlSanitizerRs::VERSION
   spec.authors = ['Mantas Masalskis']
 
   spec.summary     = "Zammad's HTML sanitizer passes as a Rust extension."
@@ -32,7 +32,7 @@ Gem::Specification.new do |spec|
     'README.md'
   ]
   spec.require_paths = ['lib']
-  spec.extensions    = ['ext/html_sanitizer_rs/extconf.rb']
+  spec.extensions    = ['ext/zammad_html_sanitizer_rs/extconf.rb']
 
   spec.add_dependency 'rb_sys', '~> 0.9'
 

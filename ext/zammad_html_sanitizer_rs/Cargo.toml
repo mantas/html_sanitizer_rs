@@ -1,5 +1,5 @@
 [package]
-name = "html_sanitizer_rs"
+name = "zammad_html_sanitizer_rs"
 version = "1.0.0-alpha"
 edition = "2024"
 rust-version = "1.85"

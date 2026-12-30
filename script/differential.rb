@@ -18,7 +18,7 @@ require 'json'
 
 $stdout.sync = true
 
-abort 'html_sanitizer_rs is not available in this checkout' if !HtmlSanitizer::Native::AVAILABLE
+abort 'zammad_html_sanitizer_rs is not available in this checkout' if !HtmlSanitizer::Native::AVAILABLE
 
 inputs = ARGV.flat_map { |dir| Dir[File.join(dir, '*.html')].sort }.map { |file| [file, File.read(file)] }
 inputs = inputs.uniq { |_, html| html }

@@ -5,37 +5,37 @@ This repository holds two things:
 - **`crates/html_sanitizer`**, a port to Rust of the strict and cleanup
   passes of Zammad's HTML sanitizer, built on `html5ever` and `regex`. It
   has no Ruby dependency and its own tests.
-- **`html_sanitizer_rs`**, a Ruby gem exposing the crate through a `magnus`
-  extension in `ext/html_sanitizer_rs`.
+- **`zammad_html_sanitizer_rs`**, a Ruby gem exposing the crate through a
+  `magnus` extension in `ext/zammad_html_sanitizer_rs`.
 
 ## Building and testing
 
 Requirements: Rust 1.85+, Ruby 3.4+, `bundle install`.
 
 ```sh
-cargo test                            # the Rust crate; needs no Ruby
-bundle exec rake compile              # build the extension into lib/html_sanitizer_rs/
-bundle exec rspec                     # the gem's specs against the extension
-bundle exec rake                      # both of the above
-gem build html_sanitizer_rs.gemspec   # package; installs compile from source via rb_sys
+cargo test                                  # the Rust crate; needs no Ruby
+bundle exec rake compile                    # build the extension into lib/zammad_html_sanitizer_rs/
+bundle exec rspec                           # the gem's specs against the extension
+bundle exec rake                            # both of the above
+gem build zammad_html_sanitizer_rs.gemspec  # package; installs compile from source via rb_sys
 ```
 
 `cargo test` and `cargo build` cover `crates/html_sanitizer` only, the
-workspace's default member. `cargo clippy -p html_sanitizer_rs` checks the
-extension and needs a Ruby that `rb-sys` can find. The extension itself
+workspace's default member. `cargo clippy -p zammad_html_sanitizer_rs` checks
+the extension and needs a Ruby that `rb-sys` can find. The extension itself
 links only through `rake compile`.
 
 ## Layout
 
 ```
-Cargo.toml              Cargo workspace: crates/html_sanitizer and ext/html_sanitizer_rs
-crates/html_sanitizer/  the pure-Rust crate (library, tests)
-ext/html_sanitizer_rs/  the magnus extension (Cargo.toml, extconf.rb, src/lib.rs)
-lib/                    version, extension loader, compiled extension
-spec/                   the gem's specs
-script/                 comparison and benchmark tools
-docs/                   this file
-.github/workflows/      CI, and the release build of the precompiled gems
+Cargo.toml                     Cargo workspace: crates/html_sanitizer and ext/zammad_html_sanitizer_rs
+crates/html_sanitizer/         the pure-Rust crate (library, tests)
+ext/zammad_html_sanitizer_rs/  the magnus extension (Cargo.toml, extconf.rb, src/lib.rs)
+lib/                           version, extension loader, compiled extension
+spec/                          the gem's specs
+script/                        comparison and benchmark tools
+docs/                          this file
+.github/workflows/             CI, and the release build of the precompiled gems
 ```
 
 ## How the port stays the same as the Ruby code
@@ -141,7 +141,7 @@ precompiled gems are cross-compiled in the `rb-sys-dock` containers.
 
 1. Run the comparison above against the Zammad version the release is
    meant for, and name that version in `README.md` and `CHANGELOG.md`.
-2. Set the version in `lib/html_sanitizer_rs/version.rb` and update
+2. Set the version in `lib/zammad_html_sanitizer_rs/version.rb` and update
    `CHANGELOG.md`.
 3. Tag the commit `vX.Y.Z` and push the tag. The workflow checks the tag
    against the version, builds the gems and pushes them to RubyGems.org,

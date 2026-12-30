@@ -11,7 +11,7 @@
 
 require 'fileutils'
 require 'loofah'
-require 'html_sanitizer_rs'
+require 'zammad_html_sanitizer_rs'
 
 COUNT = Integer(ARGV.fetch(0, 20_000))
 SEED  = Integer(ARGV.fetch(1, 1))
@@ -83,7 +83,7 @@ def without_repeated_attributes(fragment)
   fragment
 end
 
-sanitizer = HtmlSanitizerRs::Sanitizer.new(POLICY)
+sanitizer = ZammadHtmlSanitizerRs::Sanitizer.new(POLICY)
 
 same      = 0
 declined  = Hash.new(0)

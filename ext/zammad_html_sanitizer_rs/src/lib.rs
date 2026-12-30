@@ -1,4 +1,4 @@
-//! Ruby bindings: `HtmlSanitizerRs::Sanitizer`.
+//! Ruby bindings: `ZammadHtmlSanitizerRs::Sanitizer`.
 
 use std::collections::HashMap;
 use std::time::{Duration, Instant};
@@ -9,7 +9,7 @@ use magnus::{
     prelude::*,
 };
 
-#[magnus::wrap(class = "HtmlSanitizerRs::Sanitizer", free_immediately, size)]
+#[magnus::wrap(class = "ZammadHtmlSanitizerRs::Sanitizer", free_immediately, size)]
 struct Sanitizer {
     config: Config,
 }
@@ -224,7 +224,7 @@ impl Sanitizer {
 
 #[magnus::init]
 fn init(ruby: &Ruby) -> Result<(), Error> {
-    let module = ruby.define_module("HtmlSanitizerRs")?;
+    let module = ruby.define_module("ZammadHtmlSanitizerRs")?;
     module.const_set(
         "LINKABLE_URL_RUBY_SOURCE",
         ruby.str_new(html_sanitizer::config::LINKABLE_URL_RUBY_SOURCE),
