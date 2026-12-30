@@ -2,7 +2,7 @@
 /tmp/
 /pkg/
 /Gemfile.lock
-/lib/html_sanitizer_rs/*.bundle
-/lib/html_sanitizer_rs/*.so
-/lib/html_sanitizer_rs/*.dll
-/lib/html_sanitizer_rs/[0-9]*/
+/lib/zammad_html_sanitizer_rs/*.bundle
+/lib/zammad_html_sanitizer_rs/*.so
+/lib/zammad_html_sanitizer_rs/*.dll
+/lib/zammad_html_sanitizer_rs/[0-9]*/

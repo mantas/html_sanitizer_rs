@@ -1,6 +1,6 @@
 [workspace]
 resolver = "3"
-members = ["crates/html_sanitizer", "ext/html_sanitizer_rs"]
+members = ["crates/html_sanitizer", "ext/zammad_html_sanitizer_rs"]
 # The extension links against Ruby, so a bare `cargo test` or `cargo build`
 # covers the crate alone; `rake compile` builds the extension.
 default-members = ["crates/html_sanitizer"]

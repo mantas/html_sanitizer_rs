@@ -99,14 +99,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "html_sanitizer_rs"
-version = "1.0.0-alpha"
-dependencies = [
- "html_sanitizer",
- "magnus",
-]
-
-[[package]]
 name = "itertools"
 version = "0.13.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -517,3 +509,11 @@ name = "windows-link"
 version = "0.2.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "f0805222e57f7521d6a62e36fa9163bc891acd422f971defe97d64e70d0a4fe5"
+
+[[package]]
+name = "zammad_html_sanitizer_rs"
+version = "1.0.0-alpha"
+dependencies = [
+ "html_sanitizer",
+ "magnus",
+]

@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-RSpec.describe HtmlSanitizerRs::Sanitizer do
+RSpec.describe ZammadHtmlSanitizerRs::Sanitizer do
   subject(:sanitizer) { described_class.new(policy) }
 
   let(:policy) do

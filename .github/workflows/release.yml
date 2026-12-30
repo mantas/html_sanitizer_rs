@@ -29,12 +29,12 @@ jobs:
       - name: Check that the tag matches the gem version
         if: startsWith(github.ref, 'refs/tags/v')
         run: |
-          version="$(ruby -r ./lib/html_sanitizer_rs/version -e 'print HtmlSanitizerRs::VERSION')"
+          version="$(ruby -r ./lib/zammad_html_sanitizer_rs/version -e 'print ZammadHtmlSanitizerRs::VERSION')"
           test "v$version" = "$GITHUB_REF_NAME" || {
             echo "::error::tag $GITHUB_REF_NAME does not match version $version"
             exit 1
           }
-      - run: gem build html_sanitizer_rs.gemspec && mkdir -p pkg && mv html_sanitizer_rs-*.gem pkg/
+      - run: gem build zammad_html_sanitizer_rs.gemspec && mkdir -p pkg && mv zammad_html_sanitizer_rs-*.gem pkg/
       - uses: actions/upload-artifact@v7
         with:
           name: gem-source

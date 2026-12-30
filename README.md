@@ -1,11 +1,11 @@
-# html_sanitizer_rs
+# zammad_html_sanitizer_rs
 
 The strict and cleanup passes of [Zammad](https://github.com/zammad/zammad)'s
 HTML sanitizer, for Ruby, with the work in Rust.
 
-html_sanitizer_rs is a companion to Zammad's `HtmlSanitizer::Strict` and
-`HtmlSanitizer::Cleanup`, not a sanitizer of its own design. It gives the
-same output as the Ruby code, byte for byte, with one exception for
+zammad_html_sanitizer_rs is a companion to Zammad's `HtmlSanitizer::Strict`
+and `HtmlSanitizer::Cleanup`, not a sanitizer of its own design. It gives
+the same output as the Ruby code, byte for byte, with one exception for
 [repeated attributes](#repeated-attributes), and it declines the input for
 which it cannot promise that, so that the application runs its Ruby
 implementation for it. The allowlists stay with the application, which
@@ -13,7 +13,7 @@ hands them over as data.
 
 ## Status
 
-Experimental: html_sanitizer_rs is at 1.0.0.alpha, a pre-release.
+Experimental: zammad_html_sanitizer_rs is at 1.0.0.alpha, a pre-release.
 
 A version of this gem matches one state of Zammad's sanitizer. It was
 compared with Zammad's `develop` branch at `004720d8d3` (2026-12-29),
@@ -27,13 +27,13 @@ is described in [docs/development.md](docs/development.md).
 
 The two passes are 13 and 18 times faster than the Ruby code:
 
-| Step                      |    Ruby | html_sanitizer_rs | Factor |
-| ------------------------- | ------: | ----------------: | -----: |
-| `HtmlSanitizer::Strict`   | 1100 ms |             87 ms |  12.7x |
-| `HtmlSanitizer::Cleanup`  |  626 ms |             34 ms |  18.4x |
-| `String#html2html_strict` | 1702 ms |            213 ms |   8.0x |
+| Step                      |    Ruby | zammad_html_sanitizer_rs | Factor |
+| ------------------------- | ------: | -----------------------: | -----: |
+| `HtmlSanitizer::Strict`   | 1100 ms |                    87 ms |  12.7x |
+| `HtmlSanitizer::Cleanup`  |  626 ms |                    34 ms |  18.4x |
+| `String#html2html_strict` | 1702 ms |                   213 ms |   8.0x |
 
-Measured with [`script/benchmark.rb`](https://github.com/mantas/html_sanitizer_rs/blob/HEAD/script/benchmark.rb)
+Measured with [`script/benchmark.rb`](https://github.com/mantas/zammad_html_sanitizer_rs/blob/HEAD/script/benchmark.rb)
 on 48 HTML mails of Zammad's test fixtures (530 kB) with Ruby 4.0.10 on
 macOS x86_64. `html2html_strict` runs both passes and then regular
 expressions in Ruby, which now make up most of its time.
@@ -41,7 +41,7 @@ expressions in Ruby, which now make up most of its time.
 ## Installation
 
 ```ruby
-gem 'html_sanitizer_rs', '1.0.0.alpha'
+gem 'zammad_html_sanitizer_rs', '1.0.0.alpha'
 ```
 
 Requirements: Ruby 3.4 or later.
@@ -60,9 +60,9 @@ is installed, which needs a Rust toolchain, 1.85 or later.
 A `Sanitizer` is created from the policy and can be kept and shared:
 
 ```ruby
-require 'html_sanitizer_rs'
+require 'zammad_html_sanitizer_rs'
 
-sanitizer = HtmlSanitizerRs::Sanitizer.new(
+sanitizer = ZammadHtmlSanitizerRs::Sanitizer.new(
   tags_remove_content:      %w[script style],
   tags_quote_content:       [],
   tags_allowlist:           %w[a b i p div span text br img],
@@ -174,13 +174,13 @@ sanitizer.stage('roundtrip', html, hooks, false, false, '')
 
 Zammad finds URLs in text with a regular expression that Ruby generates
 (`URI::RFC2396_PARSER.make_regexp`). The extension carries a translation of
-it, and `HtmlSanitizerRs::LINKABLE_URL_RUBY_SOURCE` holds the source it was
+it, and `ZammadHtmlSanitizerRs::LINKABLE_URL_RUBY_SOURCE` holds the source it was
 translated from, which is the one of `uri` 1.1.4. Compare it before using
 the extension, since another version of the `uri` gem may generate another
 expression (1.1.2 does):
 
 ```ruby
-URI::RFC2396_PARSER.make_regexp(%w[SCHEME]).source == HtmlSanitizerRs::LINKABLE_URL_RUBY_SOURCE
+URI::RFC2396_PARSER.make_regexp(%w[SCHEME]).source == ZammadHtmlSanitizerRs::LINKABLE_URL_RUBY_SOURCE
 ```
 
 ## Good to know

@@ -6,7 +6,7 @@
 #   bundle exec ruby -Ilib script/compare_tag_pairs.rb
 
 require 'loofah'
-require 'html_sanitizer_rs'
+require 'zammad_html_sanitizer_rs'
 
 TAGS = %w[
   a abbr acronym address applet area article aside audio b base basefont bdi bdo bgsound big blink blockquote body br
@@ -43,7 +43,7 @@ POLICY = %i[
   attributes_allowlist: {}, css_properties_allowlist: {}, css_values_blocklist: {}, linkable_url_schemes: %w[http]
 ).freeze
 
-sanitizer = HtmlSanitizerRs::Sanitizer.new(POLICY)
+sanitizer = ZammadHtmlSanitizerRs::Sanitizer.new(POLICY)
 
 same      = 0
 declined  = Hash.new(0)

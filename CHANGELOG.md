@@ -6,7 +6,7 @@ The first version, a pre-release: the strict and cleanup passes of Zammad's
 HTML sanitizer in a Rust extension, compared with Zammad's `develop` branch
 at `004720d8d3`, Nokogiri 1.19.8 and Loofah 2.25.3.
 
-- `HtmlSanitizerRs::Sanitizer`, created from the application's policy, with
+- `ZammadHtmlSanitizerRs::Sanitizer`, created from the application's policy, with
   `#strict` and `#cleanup`, and `#stage` for a single step.
 - Input the extension cannot process with the same result as the Ruby code
   is declined with a Symbol naming the reason.

@@ -1,4 +1,4 @@
-html_sanitizer_rs and the html_sanitizer crate
+zammad_html_sanitizer_rs and the html_sanitizer crate
 
 This project is derived from Zammad (https://github.com/zammad/zammad),
 Copyright (C) 2012-2026 Zammad Foundation, https://zammad-foundation.org/,
